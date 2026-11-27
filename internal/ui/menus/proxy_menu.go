@@ -310,13 +310,27 @@ func showLiveProxyMetricsBanner(cfgMgr *config.Manager) {
 
 	go func() {
 		var b [1]byte
+		inEscapeSequence := false
 		for {
 			n, err := os.Stdin.Read(b[:])
 			if err != nil || n == 0 {
 				break
 			}
 			ch := b[0]
-			if ch == '\r' || ch == '\n' || ch == 'q' || ch == 'Q' || ch == 3 || ch == 27 || ch == ' ' {
+			// Mouse wheel and other terminal input can arrive as ANSI escape
+			// sequences. Ignore the whole sequence; treating ESC as quit makes
+			// scrolling close this view immediately.
+			if inEscapeSequence {
+				if ch >= 0x40 && ch <= 0x7e {
+					inEscapeSequence = false
+				}
+				continue
+			}
+			if ch == 27 {
+				inEscapeSequence = true
+				continue
+			}
+			if ch == '\r' || ch == '\n' || ch == 'q' || ch == 'Q' || ch == 3 || ch == ' ' {
 				break
 			}
 		}
