@@ -3425,6 +3425,33 @@ fi
 iptables -t mangle -C FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || \
   iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true
 
+# 5b. DNSTT UDP 53 NOTRACK (evita esgotar nf_conntrack sob alto QPS DNS)
+if [[ -f "/etc/proxyvt/config.json" ]] && command -v python3 >/dev/null 2>&1; then
+  DNSTT_PORT53=$(python3 -c '
+import json
+try:
+    c = json.load(open("/etc/proxyvt/config.json"))
+    d = c.get("dnstt") or {}
+    udp = str(d.get("udp") or ":53").strip()
+    if d.get("enable") and (udp == ":53" or udp.endswith(":53")):
+        print("1")
+except Exception:
+    pass
+' 2>/dev/null || true)
+  if [[ "$DNSTT_PORT53" == "1" ]]; then
+    iptables -t raw -C PREROUTING -p udp --dport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || \
+      iptables -t raw -I PREROUTING 1 -p udp --dport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || true
+    iptables -t raw -C OUTPUT -p udp --sport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || \
+      iptables -t raw -I OUTPUT 1 -p udp --sport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || true
+    if command -v ip6tables >/dev/null 2>&1; then
+      ip6tables -t raw -C PREROUTING -p udp --dport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || \
+        ip6tables -t raw -I PREROUTING 1 -p udp --dport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || true
+      ip6tables -t raw -C OUTPUT -p udp --sport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || \
+        ip6tables -t raw -I OUTPUT 1 -p udp --sport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || true
+    fi
+  fi
+fi
+
 # 6. Salvar persistencia das regras
 persist_rules
 
@@ -3674,6 +3701,12 @@ run_uninstall() {
     run_privileged iptables -D INPUT -i tun+ -j ACCEPT 2>/dev/null || true
     run_privileged iptables -D FORWARD -i tun+ -j ACCEPT 2>/dev/null || true
     run_privileged iptables -D FORWARD -o tun+ -j ACCEPT 2>/dev/null || true
+    run_privileged iptables -t raw -D PREROUTING -p udp --dport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || true
+    run_privileged iptables -t raw -D OUTPUT -p udp --sport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || true
+  fi
+  if command -v ip6tables >/dev/null 2>&1; then
+    run_privileged ip6tables -t raw -D PREROUTING -p udp --dport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || true
+    run_privileged ip6tables -t raw -D OUTPUT -p udp --sport 53 -m comment --comment "vtproxy-dnstt-notrack" -j CT --notrack 2>/dev/null || true
   fi
 
   # 5. Remover diretórios de configuração e logs

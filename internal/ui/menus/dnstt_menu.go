@@ -30,6 +30,9 @@ func ShowDNSTTMenu(cfgMgr *config.Manager) {
 		if cfg.DNSTT.MTU <= 0 {
 			cfg.DNSTT.MTU = 1232
 		}
+		if strings.TrimSpace(cfg.DNSTT.RecordTypes) == "" {
+			cfg.DNSTT.RecordTypes = "auto"
+		}
 
 		currentPubkey := dnsttCurrentPubkey(cfg)
 
@@ -63,7 +66,7 @@ func ShowDNSTTMenu(cfgMgr *config.Manager) {
 		info(i18n.T("dnstt_label_domain"), valueBadge(domainDisplay))
 		info(i18n.T("dnstt_label_pubkey"), theme.Yellow+pubkeyDisplay+theme.Reset)
 		info("Fallback", fmt.Sprintf("%s  %s│ MTU:%s %s", valueBadge(fallbackDisplay), theme.DarkGray, theme.Reset, valueBadge(cfg.DNSTT.MTU)))
-		info("Upstream", valueBadge(upstreamDisplay))
+		info("Records", fmt.Sprintf("%s  %s│ Upstream:%s %s", valueBadge(cfg.DNSTT.RecordTypes), theme.DarkGray, theme.Reset, valueBadge(upstreamDisplay)))
 		components.PrintBoxDivider(w)
 
 		components.PrintBoxLine(menuItem("1", i18n.T("dnstt_opt_toggle"), ""), w)
@@ -74,10 +77,11 @@ func ShowDNSTTMenu(cfgMgr *config.Manager) {
 		components.PrintBoxLine(menuItem("5", i18n.T("dnstt_opt_fallback"), ""), w)
 		components.PrintBoxLine(menuItem("6", i18n.T("dnstt_opt_upstream"), ""), w)
 		components.PrintBoxLine(menuItem("7", i18n.T("dnstt_opt_mtu"), ""), w)
-		components.PrintBoxLine(menuItem("8", i18n.T("dnstt_opt_free_port53"), ""), w)
+		components.PrintBoxLine(menuItem("8", i18n.T("dnstt_opt_records"), ""), w)
+		components.PrintBoxLine(menuItem("9", i18n.T("dnstt_opt_free_port53"), ""), w)
 		printMenuBack(w)
 
-		switch readMenuOption("0-8") {
+		switch readMenuOption("0-9") {
 		case "1":
 			handleToggleDNSTT(cfgMgr, cfg, currentPubkey)
 		case "2":
@@ -93,6 +97,8 @@ func ShowDNSTTMenu(cfgMgr *config.Manager) {
 		case "7":
 			handleEditMTU(cfgMgr, cfg)
 		case "8":
+			handleEditRecordTypes(cfgMgr, cfg)
+		case "9":
 			handleFreePort53()
 		case "0", "":
 			return
@@ -397,6 +403,64 @@ func handleEditMTU(cfgMgr *config.Manager, cfg *config.Config) {
 		components.PrintError(i18n.T("dnstt_mtu_invalid"))
 	}
 	components.Pause()
+}
+
+func handleEditRecordTypes(cfgMgr *config.Manager, cfg *config.Config) {
+	dnsttScreenTitle("dnstt_records_title")
+	fmt.Printf("%s%s%s\n\n", theme.Gray, i18n.T("dnstt_records_desc"), theme.Reset)
+
+	cur := strings.TrimSpace(cfg.DNSTT.RecordTypes)
+	if cur == "" {
+		cur = "auto"
+	}
+	resp := strings.TrimSpace(components.Prompt(i18n.T("dnstt_prompt_records"), cur))
+	if resp == "" {
+		resp = "auto"
+	}
+	normalized, invalid := normalizeDNSTTRecordTypes(resp)
+	if invalid != "" {
+		components.PrintError(i18n.T("dnstt_records_invalid", invalid))
+		components.Pause()
+		return
+	}
+	cfg.DNSTT.RecordTypes = normalized
+	saveField(cfgMgr, cfg, "dnstt.record_types")
+	components.Pause()
+}
+
+func normalizeDNSTTRecordTypes(raw string) (string, string) {
+	trimmed := strings.ToLower(strings.TrimSpace(raw))
+	if trimmed == "" || trimmed == "auto" || trimmed == "all" {
+		return "auto", ""
+	}
+	valid := map[string]bool{
+		"auto": true, "txt": true, "null": true, "st": true, "txt-short": true, "shorttxt": true,
+		"ft": true, "dnskey": true, "rx": true, "https": true, "vx": true, "svcb": true,
+		"tu": true, "hc": true, "openpgpkey": true, "bx": true, "sink": true, "lc": true, "nimloc": true,
+		"cname": true, "ns": true, "mx": true, "srv": true,
+	}
+	var out []string
+	seen := make(map[string]bool)
+	for _, part := range strings.Split(trimmed, ",") {
+		p := strings.TrimSpace(part)
+		if p == "" {
+			continue
+		}
+		if !valid[p] {
+			return "", p
+		}
+		if p == "auto" {
+			return "auto", ""
+		}
+		if !seen[p] {
+			seen[p] = true
+			out = append(out, p)
+		}
+	}
+	if len(out) == 0 {
+		return "auto", ""
+	}
+	return strings.Join(out, ","), ""
 }
 
 // parsePortFromUDPAddr extrai o número da porta de uma string como ":53" ou "0.0.0.0:5300"

@@ -486,6 +486,7 @@ var dictES = map[string]string{
 	"dnstt_opt_fallback":          "Fallback UDP (fallback)",
 	"dnstt_opt_upstream":          "Upstream TCP (upstream)",
 	"dnstt_opt_mtu":               "MTU DNS (mtu)",
+	"dnstt_opt_records":           "Tipos de registro DNS (record_types)",
 	"dnstt_opt_free_port53":       "Liberar puerto 53 (systemd-resolved & firewall)",
 	"dnstt_label_domain":          "Dominio",
 	"dnstt_label_pubkey":          "Clave pública",
@@ -542,6 +543,10 @@ var dictES = map[string]string{
 	"dnstt_mtu_desc":              "Recomendado: 1232 (EDNS0 seguro, evita fragmentación UDP)",
 	"dnstt_prompt_mtu":            "MTU DNS (512 a 4096)",
 	"dnstt_mtu_invalid":           "MTU inválido. Use un valor entre 512 y 4096.",
+	"dnstt_records_title":         "TIPOS DE REGISTRO DNS (DNSTT)",
+	"dnstt_records_desc":          "Predeterminado: auto (todos en el mismo puerto: TXT, NULL, ST, FT, RX, VX, TU, HC, BX, LC, CNAME, NS, MX, SRV).\nIngrese 'auto' o una lista separada por comas (ej: txt,null,st,ft,rx).",
+	"dnstt_prompt_records":        "Tipos de registro (record_types)",
+	"dnstt_records_invalid":       "Tipo de registro inválido: %s",
 
 	// Limiter
 	"limits_menu_title":        "LÍMITES DE CONEXIÓN & EXPIRACIÓN (LIMITER)",

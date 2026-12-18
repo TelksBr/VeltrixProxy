@@ -197,6 +197,7 @@ type DNSTTConfig struct {
 	Fallback    string `json:"fallback"`
 	Upstream    string `json:"upstream"`
 	MTU         int    `json:"mtu"`
+	RecordTypes string `json:"record_types,omitempty"`
 }
 
 // ZtunConfig define o motor Ztun Binary (magic ZTM1 nas mesmas portas TCP do proxy)
