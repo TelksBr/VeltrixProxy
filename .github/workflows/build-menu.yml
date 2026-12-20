@@ -62,15 +62,17 @@ jobs:
             - **Arquiteturas suportadas:** linux-amd64, linux-arm64
             - **Atualização:** Automática via CI/CD a cada alteração em `main`.
 
-            Correção DNSTT:
-            - Menu normaliza portas isoladas (`53` → `:53`) e rejeita endereços inválidos.
-            - Instalação/update migram portas numéricas antigas, com backup do JSON anterior.
-            - Testes de regressão executados antes da publicação.
+            Contador de online da tela inicial:
+            - Conta cada conta autenticada nomeada uma única vez, pelo login do tracker, sem multiplicar streams ou sessões simultâneas.
+            - Consulta diretamente `GET_SUMMARY` no socket do proxy; exclui a entrada reservada `anonymous`.
+            - Exibe `Online: N usuários`; falha de consulta mostra `—`, sem falso zero ou leitura de arquivo antigo.
+            - Encerramento da última sessão reduz a contagem na próxima leitura válida, sem retenção artificial.
+            - Listagens de sessões e flags do binário proxy mantêm sua semântica atual.
 
-            Compatibilidade com o proxy v2.3.79:
-            - Documentação da CPU recente no banner do processo (janela de aproximadamente 5 segundos).
-            - O cabeçalho do menu continua mostrando a CPU total da VPS.
-            - Atualize também o proxy para receber as correções de CPU e recarga de contas; a mudança de cálculo está no motor.
+            Validação:
+            - Testes com variação de 2 para 10.240 streams, indisponibilidade, resposta inválida e timeout.
+            - Suíte completa do menu e detector de concorrência aprovados.
+            - Na VPS, as sessões variaram de 104 para 100 enquanto a leitura permaneceu em 60 contas autenticadas, sem reiniciar serviços.
 
             *Nota: Esta release é uma Pre-release fixa (não é a latest) e não interfere nos releases de versão do proxy.*
           prerelease: true

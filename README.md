@@ -74,6 +74,22 @@ curl -fsSL "https://raw.githubusercontent.com/TelksBr/VeltrixProxy/main/install.
 
 ## 🖥️ Menu Administrativo (`vt`)
 
+O **Online da tela inicial** conta cada conta nomeada com sessão autenticada no
+tracker uma única vez, pelo login informado pelo motor. Vários streams VLESS,
+encaminhamentos ou sessões simultâneas da mesma conta não multiplicam esse
+indicador; a entrada reservada `anonymous` não é contada. O texto passa a ser
+`Online: N usuários`, tanto no desenho inicial quanto na atualização automática.
+
+A consulta lê `GET_SUMMARY` diretamente do socket ativo do proxy (`/run/proxy.sock`,
+ou `/tmp/proxy.sock` no fallback do motor), com prazo de um segundo. Uma falha
+ou resposta inválida mostra `—`, em vez de um falso zero; o encerramento da
+última sessão de uma conta reduz a contagem na próxima leitura válida. Não há
+média, retenção artificial de usuários ou fallback para arquivo antigo.
+Proxy parado mostra zero. O menu de usuários mantém a contagem de **sessões**
+e seus detalhes; `CON` no banner do processo continua significando conexões
+aceitas, inclusive as que estão negociando. Esses indicadores têm finalidades
+diferentes e não são contagens de pessoas únicas.
+
 No proxy **v2.3.79**, o banner do processo mostra a CPU recente em janelas de
 aproximadamente 5 segundos, com 100% por núcleo. A primeira amostra exibe `-`
 até formar o intervalo. O cabeçalho geral do menu continua mostrando a CPU

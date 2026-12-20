@@ -308,6 +308,21 @@ func udpgwDashboardInfo(proxyActive bool) (active bool, modeLabel string) {
 	return false, "-"
 }
 
+func dashboardOnlineUsers(active bool) string {
+	count := 0
+	if active {
+		var err error
+		count, err = proxy.GetAuthenticatedUsersTotal()
+		if err != nil {
+			return "—"
+		}
+	}
+	if count == 1 {
+		return "1 usuário"
+	}
+	return fmt.Sprintf("%d usuários", count)
+}
+
 // PrintDashboardHeader exibe as informações de sistema e status da VPS
 func PrintDashboardHeader(width int) {
 	if width <= 0 {
@@ -319,7 +334,7 @@ func PrintDashboardHeader(width int) {
 	ip := system.GetPublicIP()
 	osName := system.GetOSShortName()
 	isProxyActive := system.IsServiceActive(system.ProxyServiceName)
-	onlines := proxy.GetOnlineUsersTotal()
+	onlines := dashboardOnlineUsers(isProxyActive)
 
 	PrintBoxHeader("VELTRIX PROXY • DASHBOARD", theme.Cyan, width)
 
@@ -364,7 +379,7 @@ func PrintDashboardHeader(width int) {
 		PrintBoxLine(formatTwoCols(cpuCol, ramCol, contentWidth), width)
 
 		proxyCol := fmt.Sprintf("%sProxy VT:%s %s", theme.Gray, theme.Reset, proxyStatusBadge)
-		onlineCol := fmt.Sprintf("%sOnline:%s %s%d con%s", theme.Gray, theme.Reset, theme.Cyan, onlines, theme.Reset)
+		onlineCol := fmt.Sprintf("%sOnline:%s %s%s%s", theme.Gray, theme.Reset, theme.Cyan, onlines, theme.Reset)
 		PrintBoxLine(formatTwoCols(proxyCol, onlineCol, contentWidth), width)
 
 		avail := contentWidth - 3
@@ -383,7 +398,7 @@ func PrintDashboardHeader(width int) {
 			theme.Gray, theme.Reset, cpuColor, cpuUsage, theme.Reset,
 			theme.DarkGray, theme.Reset, ramColor, ram.UsedMB, ram.Percent, theme.Reset,
 		), width)
-		PrintBoxLine(fmt.Sprintf("%sProxy VT:%s %s %s(%d con)%s",
+		PrintBoxLine(fmt.Sprintf("%sProxy VT:%s %s %s(%s)%s",
 			theme.Gray, theme.Reset, proxyStatusBadge, theme.Cyan, onlines, theme.Reset,
 		), width)
 		PrintBoxLine(fmt.Sprintf("%sBadVPN / UDPGW:%s %s %s(%s)%s",
@@ -436,7 +451,7 @@ func UpdateDashboardMetrics(width int, linesUp int) {
 	cpuUsage := system.GetCPUUsage()
 	ram := system.GetRAMInfo()
 	isProxyActive := system.IsServiceActive(system.ProxyServiceName)
-	onlines := proxy.GetOnlineUsersTotal()
+	onlines := dashboardOnlineUsers(isProxyActive)
 	isUDPGWActive, udpgwMode := udpgwDashboardInfo(isProxyActive)
 
 	cpuColor := theme.Green
@@ -475,7 +490,7 @@ func UpdateDashboardMetrics(width int, linesUp int) {
 		line1 = FormatBoxLine(formatTwoCols(cpuCol, ramCol, contentWidth), width)
 
 		proxyCol := fmt.Sprintf("%sProxy VT:%s %s", theme.Gray, theme.Reset, proxyStatusBadge)
-		onlineCol := fmt.Sprintf("%sOnline:%s %s%d con%s", theme.Gray, theme.Reset, theme.Cyan, onlines, theme.Reset)
+		onlineCol := fmt.Sprintf("%sOnline:%s %s%s%s", theme.Gray, theme.Reset, theme.Cyan, onlines, theme.Reset)
 		line2 = FormatBoxLine(formatTwoCols(proxyCol, onlineCol, contentWidth), width)
 
 		avail := contentWidth - 3
@@ -491,7 +506,7 @@ func UpdateDashboardMetrics(width int, linesUp int) {
 			theme.Gray, theme.Reset, cpuColor, cpuUsage, theme.Reset,
 			theme.DarkGray, theme.Reset, ramColor, ram.UsedMB, ram.Percent, theme.Reset,
 		), width)
-		line2 = FormatBoxLine(fmt.Sprintf("%sProxy VT:%s %s %s(%d con)%s",
+		line2 = FormatBoxLine(fmt.Sprintf("%sProxy VT:%s %s %s(%s)%s",
 			theme.Gray, theme.Reset, proxyStatusBadge, theme.Cyan, onlines, theme.Reset,
 		), width)
 		line3 = FormatBoxLine(fmt.Sprintf("%sBadVPN / UDPGW:%s %s %s(%s)%s",

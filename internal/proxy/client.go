@@ -31,7 +31,7 @@ func ResolveExecutable() string {
 	return defaultExecutables[0]
 }
 
-// GetOnlineUsersTotal retorna a contagem total de conexões ativas
+// GetOnlineUsersTotal retorna o total de sessões do tracker, não usuários únicos.
 func GetOnlineUsersTotal() int {
 	bin := ResolveExecutable()
 	cmd := exec.Command(bin, "--onlines-total")
