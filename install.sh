@@ -1771,6 +1771,47 @@ prepare_xray_legacy_config() {
   printf '%s\n' "$path"
 }
 
+normalize_dnstt_config() {
+  [[ -f "$PROXY_JSON_FILE" ]] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  run_privileged python3 -c '
+import json, os, re, shutil, stat, sys, tempfile
+
+path = sys.argv[1]
+with open(path, encoding="utf-8") as f:
+    config = json.load(f)
+changed = False
+targets = [(config, "dnstt_udp")]
+if isinstance(config.get("dnstt"), dict):
+    targets.append((config["dnstt"], "udp"))
+for section, key in targets:
+    value = section.get(key)
+    if isinstance(value, bool) or not isinstance(value, (str, int)):
+        continue
+    port = str(value).strip()
+    if re.fullmatch(r"[0-9]+", port) and 1 <= int(port) <= 65535:
+        section[key] = ":" + str(int(port))
+        changed = True
+if changed:
+    original = os.stat(path)
+    backup = path + ".dnstt-udp.bak"
+    if not os.path.exists(backup):
+        shutil.copy2(path, backup)
+    fd, temporary = tempfile.mkstemp(prefix=".dnstt-", dir=os.path.dirname(os.path.abspath(path)))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            os.fchmod(f.fileno(), stat.S_IMODE(original.st_mode))
+            os.fchown(f.fileno(), original.st_uid, original.st_gid)
+            json.dump(config, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+    print("DNSTT: porta UDP numérica corrigida para o formato :porta.")
+' "$PROXY_JSON_FILE"
+}
+
 ensure_proxy_json_config() {
   local token="${1:-}"
   [[ -z "$token" ]] && token="$PROXY_TOKEN"
@@ -2330,6 +2371,7 @@ except Exception:
       safe_sed_inplace "$PROXY_JSON_FILE" 's|"log_file"[[:space:]]*:[[:space:]]*""|"log_file": "/var/log/proxy/proxy.log"|g' || true
     fi
   fi
+  normalize_dnstt_config
 }
 
 migrate_flags_to_json_config() {
@@ -2923,6 +2965,7 @@ else:
     fi
   fi
 
+  normalize_dnstt_config || return 1
   log_success "Migração de configurações para '/etc/proxyvt/config.json' concluída!"
 }
 

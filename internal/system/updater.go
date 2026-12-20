@@ -17,7 +17,7 @@ import (
 )
 
 var (
-	CurrentMenuVersion = "3.0.52"
+	CurrentMenuVersion = "3.0.55"
 )
 
 const (

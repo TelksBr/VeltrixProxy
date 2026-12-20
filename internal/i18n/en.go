@@ -510,6 +510,7 @@ var dictEN = map[string]string{
 	"dnstt_udp_title":             "UDP LISTEN ADDRESS / PORT",
 	"dnstt_udp_hint":              "Default :53 (all interfaces). Another example: 0.0.0.0:5300",
 	"dnstt_prompt_udp":            "UDP listen address/port",
+	"dnstt_udp_invalid":           "Invalid UDP address. Use a port from 1 to 65535 (e.g. 53), :53 or host:port (e.g. 0.0.0.0:5300).",
 	"dnstt_free53_title":          "FREE UDP PORT 53 (SYSTEMD-RESOLVED & FIREWALL)",
 	"dnstt_free53_actions":        "Actions that will run:",
 	"dnstt_free53_steps":          "1. DNSStubListener=no in /etc/systemd/resolved.conf\n2. Restart systemd-resolved\n3. Point /etc/resolv.conf to the upstream resolver\n4. Allow 53/udp in the firewall (UFW and iptables)",

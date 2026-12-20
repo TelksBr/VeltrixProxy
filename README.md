@@ -8,6 +8,13 @@ Os binários deste repositório são compilados e selados automaticamente via CI
 
 ## 📋 Sumário
 
+O menu normaliza a porta DNSTT digitada como `53` para `:53` e valida a faixa
+de 1 a 65535 antes de salvar. Instalações e updates também corrigem portas
+numéricas antigas em `dnstt.udp`/`dnstt_udp`, preservando endereços personalizados
+e os demais campos. A primeira correção pelo instalador guarda o JSON anterior
+em `config.json.dnstt-udp.bak`. Abrir o menu ou executar `vt --migrate` também
+normaliza o campo `dnstt.udp` existente.
+
 - [Instalação Rápida](#-instalação-rápida)
 - [Atualização e Manutenção](#-atualização-e-manutenção)
 - [Menu Administrativo (`vt`)](#-menu-administrativo-vt)

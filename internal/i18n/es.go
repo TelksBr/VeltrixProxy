@@ -510,6 +510,7 @@ var dictES = map[string]string{
 	"dnstt_udp_title":             "DIRECCIÓN / PUERTO UDP DE ESCUCHA",
 	"dnstt_udp_hint":              "Predeterminado :53 (todas las interfaces). Otro ejemplo: 0.0.0.0:5300",
 	"dnstt_prompt_udp":            "Dirección/puerto UDP de escucha",
+	"dnstt_udp_invalid":           "Dirección UDP inválida. Use un puerto de 1 a 65535 (ej.: 53), :53 o host:puerto (ej.: 0.0.0.0:5300).",
 	"dnstt_free53_title":          "LIBERAR PUERTO 53 UDP (SYSTEMD-RESOLVED & FIREWALL)",
 	"dnstt_free53_actions":        "Acciones que se ejecutarán:",
 	"dnstt_free53_steps":          "1. DNSStubListener=no en /etc/systemd/resolved.conf\n2. Reiniciar systemd-resolved\n3. Apuntar /etc/resolv.conf al resolvedor upstream\n4. Permitir 53/udp en el firewall (UFW e iptables)",

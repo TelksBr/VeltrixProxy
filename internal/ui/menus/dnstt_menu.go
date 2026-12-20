@@ -219,13 +219,19 @@ func handleEditUDP(cfgMgr *config.Manager, cfg *config.Config) {
 	fmt.Printf("%s%s%s\n\n", theme.Gray, i18n.T("dnstt_udp_hint"), theme.Reset)
 
 	clean := strings.TrimSpace(components.Prompt(i18n.T("dnstt_prompt_udp"), cfg.DNSTT.UDP))
+	normalized, err := config.NormalizeDNSTTUDP(clean)
+	if err != nil {
+		components.PrintError(i18n.T("dnstt_udp_invalid"))
+		components.Pause()
+		return
+	}
 	if clean == "" || clean == cfg.DNSTT.UDP {
 		return
 	}
-	if !confirmDNSTTUDPPort(parsePortFromUDPAddr(clean), "confirm_apply_anyway") {
+	if !confirmDNSTTUDPPort(parsePortFromUDPAddr(normalized), "confirm_apply_anyway") {
 		return
 	}
-	cfg.DNSTT.UDP = clean
+	cfg.DNSTT.UDP = normalized
 	saveField(cfgMgr, cfg, "dnstt.udp")
 	components.Pause()
 }

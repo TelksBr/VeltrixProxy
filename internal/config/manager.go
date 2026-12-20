@@ -65,6 +65,10 @@ func (m *Manager) Load() (*Config, error) {
 	}
 
 	needsSave := false
+	if normalized, err := NormalizeDNSTTUDP(cfg.DNSTT.UDP); err == nil && normalized != cfg.DNSTT.UDP {
+		cfg.DNSTT.UDP = normalized
+		needsSave = true
+	}
 	if cfg.LogFile == "" {
 		cfg.LogFile = "/var/log/proxy/proxy.log"
 		needsSave = true
@@ -337,6 +341,11 @@ func (m *Manager) Save(cfg *Config) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if cfg != nil {
+		normalized, err := NormalizeDNSTTUDP(cfg.DNSTT.UDP)
+		if err != nil {
+			return fmt.Errorf("dnstt.udp: %w", err)
+		}
+		cfg.DNSTT.UDP = normalized
 		if _, normPorts, err := ParseMultistatusPorts(cfg.MultistatusPorts); err == nil {
 			cfg.MultistatusPorts = normPorts
 		}
