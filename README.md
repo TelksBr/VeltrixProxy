@@ -74,6 +74,12 @@ curl -fsSL "https://raw.githubusercontent.com/TelksBr/VeltrixProxy/main/install.
 
 ## 🖥️ Menu Administrativo (`vt`)
 
+No proxy **v2.3.79**, o banner do processo mostra a CPU recente em janelas de
+aproximadamente 5 segundos, com 100% por núcleo. A primeira amostra exibe `-`
+até formar o intervalo. O cabeçalho geral do menu continua mostrando a CPU
+total da VPS. Para receber essa correção, atualize também o binário do proxy;
+atualizar somente o menu não altera a medição produzida pelo motor.
+
 Após a instalação, abra o console interativo do proxy executando:
 
 ```bash

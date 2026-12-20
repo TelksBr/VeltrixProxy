@@ -67,6 +67,11 @@ jobs:
             - Instalação/update migram portas numéricas antigas, com backup do JSON anterior.
             - Testes de regressão executados antes da publicação.
 
+            Compatibilidade com o proxy v2.3.79:
+            - Documentação da CPU recente no banner do processo (janela de aproximadamente 5 segundos).
+            - O cabeçalho do menu continua mostrando a CPU total da VPS.
+            - Atualize também o proxy para receber as correções de CPU e recarga de contas; a mudança de cálculo está no motor.
+
             *Nota: Esta release é uma Pre-release fixa (não é a latest) e não interfere nos releases de versão do proxy.*
           prerelease: true
           draft: false
