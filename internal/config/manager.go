@@ -123,6 +123,22 @@ func (m *Manager) Load() (*Config, error) {
 			cfg.SSH.BannerFile = defaults.SSH.BannerFile
 			needsSave = true
 		}
+		if rawDNSTT, ok := rawKeys["dnstt"]; !ok {
+			cfg.DNSTT = defaults.DNSTT
+			needsSave = true
+		} else {
+			var dnsttKeys map[string]json.RawMessage
+			if err := json.Unmarshal(rawDNSTT, &dnsttKeys); err == nil {
+				if _, ok := dnsttKeys["record_types"]; !ok || strings.TrimSpace(cfg.DNSTT.RecordTypes) == "" {
+					cfg.DNSTT.RecordTypes = defaults.DNSTT.RecordTypes
+					needsSave = true
+				}
+				if _, ok := dnsttKeys["mtu"]; !ok || cfg.DNSTT.MTU <= 0 {
+					cfg.DNSTT.MTU = defaults.DNSTT.MTU
+					needsSave = true
+				}
+			}
+		}
 		if _, ok := rawKeys["ztun"]; !ok {
 			cfg.Ztun = defaults.Ztun
 			needsSave = true

@@ -366,7 +366,7 @@ var dictPT = map[string]string{
 
 	// Xray
 	"xray_menu_title":                   "XRAY • MOTOR, ROTAS & LISTENERS",
-	"xray_hint":                         "Path /vtxray (+rotas). Auth passwd (uuid=) + JSON legado.",
+	"xray_hint":                         "Path /vtxray (+rotas), TCP cru, DNSTT e BHTTP. Auth passwd (uuid=).",
 	"xray_opt_enable":                   "Habilitar Xray (xray.enable)",
 	"xray_opt_path":                     "Path HTTP (xray.path)",
 	"xray_opt_ws_path":                  "Path WebSocket (xray.ws_path)",
@@ -493,7 +493,7 @@ var dictPT = map[string]string{
 	"dnstt_not_configured":        "[não configurado]",
 	"dnstt_no_key":                "[nenhuma chave gerada]",
 	"dnstt_fallback_off":          "[desativado]",
-	"dnstt_native_pipeline":       "[pipeline nativo VTProxy]",
+	"dnstt_native_pipeline":       "[pipeline nativo: SSH + Xray]",
 	"dnstt_warn_no_domain":        "Nenhum domínio configurado. O DNSTT requer uma zona NS apontando para esta VPS.",
 	"dnstt_prompt_domain":         "Domínio do túnel (ex: t.seudominio.com)",
 	"dnstt_generating_keys":       "Gerando par de chaves Noise Curve25519...",

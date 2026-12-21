@@ -36,8 +36,21 @@ func ShowXrayMenu(cfgMgr *config.Manager) {
 		components.PrintBoxLine(fmt.Sprintf("%s• %s:%s %s",
 			theme.Gray, i18n.T("xray_status_protocols"), theme.Reset, valueBadge(strings.Join(cfg.Xray.Protocols, ",")),
 		), w)
+		hasXrayTunnelTransport := false
+		for _, tr := range cfg.Xray.Transports {
+			if tr == "tcp" || tr == "ws" {
+				hasXrayTunnelTransport = true
+				break
+			}
+		}
+		xrayOverDNSTT := cfg.Xray.Enable && hasXrayTunnelTransport && cfg.DNSTT.Enable && strings.TrimSpace(cfg.DNSTT.Upstream) == ""
+		xrayOverBHTTP := cfg.Xray.Enable && hasXrayTunnelTransport
 		components.PrintBoxLine(fmt.Sprintf("%s• %s:%s %s",
 			theme.Gray, i18n.T("xray_status_transports"), theme.Reset, valueBadge(strings.Join(cfg.Xray.Transports, ",")),
+		), w)
+		components.PrintBoxLine(fmt.Sprintf("%s• DNSTT+Xray:%s %s %s│ BHTTP+Xray:%s %s",
+			theme.Gray, theme.Reset, featureBadge(xrayOverDNSTT),
+			theme.DarkGray, theme.Reset, featureBadge(xrayOverBHTTP),
 		), w)
 		components.PrintBoxDivider(w)
 

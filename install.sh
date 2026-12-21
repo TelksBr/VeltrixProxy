@@ -1880,6 +1880,17 @@ default_cfg = {
     "grace": 15,
     "idle": 60
   },
+  "dnstt": {
+    "enable": False,
+    "domain": "",
+    "udp": ":53",
+    "privkey": "",
+    "privkey_file": "/etc/dnstt/server.key",
+    "fallback": "",
+    "upstream": "",
+    "mtu": 1232,
+    "record_types": "auto"
+  },
   "ztun": {
     "enable": True,
     "upstream": "",
@@ -2015,6 +2026,17 @@ with open(path, "w", encoding="utf-8") as f:
     "grace": 15,
     "idle": 60
   },
+  "dnstt": {
+    "enable": false,
+    "domain": "",
+    "udp": ":53",
+    "privkey": "",
+    "privkey_file": "/etc/dnstt/server.key",
+    "fallback": "",
+    "upstream": "",
+    "mtu": 1232,
+    "record_types": "auto"
+  },
   "ztun": {
     "enable": true,
     "upstream": "",
@@ -2139,6 +2161,33 @@ try:
     if "banner_file" not in d["ssh"]:
         d["ssh"]["banner_file"] = "/etc/bannerssh"
         changed = True
+    # Injeta seção dnstt (SlowDNS + HTTP Custom + Xray pipeline nativo) em JSONs antigos
+    dnstt_defaults = {
+        "enable": False,
+        "domain": "",
+        "udp": ":53",
+        "privkey": "",
+        "privkey_file": "/etc/dnstt/server.key",
+        "fallback": "",
+        "upstream": "",
+        "mtu": 1232,
+        "record_types": "auto",
+    }
+    if "dnstt" not in d or not isinstance(d.get("dnstt"), dict):
+        d["dnstt"] = dict(dnstt_defaults)
+        changed = True
+    else:
+        dn = d["dnstt"]
+        for k, v in dnstt_defaults.items():
+            if k not in dn:
+                dn[k] = v
+                changed = True
+        if not str(dn.get("record_types") or "").strip():
+            dn["record_types"] = "auto"
+            changed = True
+        if not isinstance(dn.get("mtu"), int) or int(dn.get("mtu") or 0) <= 0:
+            dn["mtu"] = 1232
+            changed = True
     # Injeta seção ztun ativa em JSONs antigos que ainda não a possuem
     if "ztun" not in d or not isinstance(d.get("ztun"), dict):
         d["ztun"] = {

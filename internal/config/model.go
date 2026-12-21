@@ -368,6 +368,7 @@ func NewDefaultConfig(token string) *Config {
 			Fallback:    "",
 			Upstream:    "",
 			MTU:         1232,
+			RecordTypes: "auto",
 		},
 		Ztun: ZtunConfig{
 			Enable:   true,
